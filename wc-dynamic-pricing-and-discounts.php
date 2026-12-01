@@ -11,7 +11,7 @@
  * Text Domain: rp_wcdpd
  * Domain Path: /languages
  *
- * Version: 1.0.4
+ * Version: 1.0.5
  *
  * Requires at least: 4.0
  * Tested up to: 6.9
@@ -34,12 +34,14 @@ define('RP_WCDPD_PLUGIN_KEY', 'wc-dynamic-pricing-and-discounts');
 define('RP_WCDPD_PLUGIN_PUBLIC_PREFIX', 'rp_wcdpd_');
 define('RP_WCDPD_PLUGIN_PRIVATE_PREFIX', 'rp_wcdpd_');
 define('RP_WCDPD_PLUGIN_PATH', plugin_dir_path(__FILE__));
-define('RP_WCDPD_PLUGIN_URL', plugins_url(basename(plugin_dir_path(__FILE__)), basename(__FILE__)));
+// Dukkan: the plugin lives in a shared versioned folder linked into each store, so the folder name
+// is not the plugin slug; build the URL from the slug (was: basename(plugin_dir_path(__FILE__))).
+define('RP_WCDPD_PLUGIN_URL', plugins_url(RP_WCDPD_PLUGIN_KEY));
 define('RP_WCDPD_ADMIN_CAPABILITY', 'manage_woocommerce');
 define('RP_WCDPD_SUPPORT_PHP', '7.2');
 define('RP_WCDPD_SUPPORT_WP', '4.0');
 define('RP_WCDPD_SUPPORT_WC', '3.0');
-define('RP_WCDPD_VERSION', '1.0.4');
+define('RP_WCDPD_VERSION', '1.0.5');
 
 // Load main plugin class
 require_once 'rp_wcdpd.class.php';

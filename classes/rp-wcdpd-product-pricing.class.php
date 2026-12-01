@@ -328,8 +328,8 @@ class RP_WCDPD_Product_Pricing
      *
      * Percentage fee rules mark up the regular price, percentage discount rules
      * create a sale price from the current regular price (marked up by fee rules
-     * if any). Anchors to the product's original regular price and ignores any
-     * pre-existing WooCommerce sale price.
+     * if any). Fees anchor to the product's original regular price; discounts
+     * respect the WooCommerce sale price when no fee applies (Dukkan 2026-12-01).
      *
      * @access public
      * @param object $product
@@ -359,11 +359,24 @@ class RP_WCDPD_Product_Pricing
                 }
             }
 
-            // Then apply percentage discount (markdown) rules to create a sale price
+            // Then apply percentage discount (markdown) rules to create a sale price.
+            // Dukkan, 2026-12-01: discounts start from the marked-up regular price when a
+            // fee raised it; with no fee, from the WooCommerce sale price when the product
+            // is on sale and "sale price handling" is "sale" (so a % offer can't lift a
+            // sale product above its sale price); otherwise from the regular price. Each
+            // further discount comes off the already-discounted price, so they stack.
+            $discount_from = $regular_price;
+            if (!$has_fee && RP_WCDPD_Settings::get('product_pricing_sale_price_handling') !== 'regular' && RP_WCDPD_Product_Pricing::product_is_on_sale($product)) {
+                $wc_sale_price = $product->get_sale_price('edit');
+                if ($wc_sale_price !== '' && $wc_sale_price !== null) {
+                    $discount_from = (float) $wc_sale_price;
+                }
+            }
             foreach ($applicable_rules as $applicable_rule) {
                 $pricing_method = isset($applicable_rule['pricing_method']) ? $applicable_rule['pricing_method'] : null;
                 if ($pricing_method === 'discount__percentage') {
-                    $sale_price = RP_WCDPD_Pricing::adjust_amount($regular_price, $pricing_method, $applicable_rule['pricing_value']);
+                    $discount_from = RP_WCDPD_Pricing::adjust_amount($discount_from, $pricing_method, $applicable_rule['pricing_value']);
+                    $sale_price = $discount_from;
                     $has_discount = true;
                 }
             }

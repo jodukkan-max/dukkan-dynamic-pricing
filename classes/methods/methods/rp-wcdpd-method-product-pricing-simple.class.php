@@ -177,10 +177,17 @@ class RP_WCDPD_Method_Product_Pricing_Simple extends RP_WCDPD_Method_Product_Pri
                 $marked_up_regular = RP_WCDPD_Pricing::adjust_amount($base_regular, $rule['pricing_method'], $rule['pricing_value']);
                 $this->prepare_and_set_percentage_markup_price($prices, $price_range_index, $price_range_adjust_quantity, $marked_up_regular, $base_regular, $adjustment, $cart_item_key, array('receive_quantity' => $receive_quantity));
             }
-            // Percentage discount: create a sale price from the (marked-up) regular price
+            // Percentage discount: taken from the price as it stands now. After a
+            // percentage fee that is the marked-up price (so the discount comes off
+            // the raised price); with no fee it is the plugin's base price (the sale
+            // price when "sale price handling" is set to sale); after another
+            // discount it is the already-discounted price, so discounts stack.
+            // (Dukkan, 2026-12-01: before, this always started from the regular
+            // price, which could lift a sale product above its sale price.)
             else {
-                $sale_price = RP_WCDPD_Pricing::adjust_amount($base_regular, $rule['pricing_method'], $rule['pricing_value']);
-                $this->prepare_and_set_adjusted_price($prices, $price_range_index, $price_range_adjust_quantity, $sale_price, $base_regular, $adjustment, $cart_item_key, array('receive_quantity' => $receive_quantity));
+                $discount_from = isset($price_range['price']) ? (float) $price_range['price'] : $base_regular;
+                $sale_price = RP_WCDPD_Pricing::adjust_amount($discount_from, $rule['pricing_method'], $rule['pricing_value']);
+                $this->prepare_and_set_adjusted_price($prices, $price_range_index, $price_range_adjust_quantity, $sale_price, $discount_from, $adjustment, $cart_item_key, array('receive_quantity' => $receive_quantity));
             }
 
             // No more units to adjust

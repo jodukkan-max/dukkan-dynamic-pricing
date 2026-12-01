@@ -1,3 +1,9 @@
+Version 1.0.5, 01 December 2026
+------------------------------------------------------------------------------------
+* Fix - A percentage discount no longer lifts a product above its WooCommerce sale price: with no percentage fee, it now starts from the sale price when sale price handling is "sale" (after a percentage fee it still comes off the marked-up regular price)
+* Fix - Several percentage discounts on the same product now stack (each comes off the already-discounted price) instead of only one counting
+* Fix - Plugin URL is built from the plugin slug, so assets load when the plugin sits in a shared versioned folder
+
 Version 1.0.4, 14 September 2026
 ------------------------------------------------------------------------------------
 * Fix - Prevent fatal error in the admin products list (null WC cart) by limiting variable-product on-sale detection to the storefront
